@@ -4,7 +4,7 @@
 
 - Node.js
 - npm
-- Zotero 9.x or 10.0.x for runtime testing
+- Zotero 9.x, 10.0.x, or 11.0.x for runtime testing
 
 ## Useful commands
 
@@ -32,7 +32,7 @@ unzip -p .scaffold/build/zotero-random-read.xpi manifest.json
 
 - Repository: `https://github.com/heimi98/zotero-random-read`
 - The scaffold release URLs are configured for GitHub Releases
-- Pushing a version tag (for example, `v0.3.2`) triggers the release workflow,
+- Pushing a version tag (for example, `v0.3.3`) triggers the release workflow,
   which uploads the built `.xpi` and refreshes `update.json` on the `release` tag
 - If the Release already exists, the workflow uploads assets to it. To retry an
   existing tag, run the Release workflow manually with that tag as its input.

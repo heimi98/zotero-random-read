@@ -21,7 +21,7 @@ been opened less often are more likely to appear.
 
 ## Installation
 
-Requires Zotero 9.x or 10.0.x.
+Requires Zotero 9.x, 10.0.x, or 11.0.x.
 
 Download the latest `.xpi` package from the GitHub Releases page, then install
 it in Zotero:
