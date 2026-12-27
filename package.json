@@ -1,10 +1,10 @@
 {
   "name": "zotero-random-read",
   "type": "module",
-  "version": "0.3.3",
-  "description": "Randomly open a readable attachment from selected Zotero collections.",
+  "version": "1.0.0",
+  "description": "Random reading, default PDF zoom and searchable PDF OCR in Zotero.",
   "config": {
-    "addonName": "Zotero Random Read",
+    "addonName": "Zotero Reading Toolbox",
     "addonID": "zotero-random-read@xuan.dev",
     "addonRef": "zotero-random-read",
     "addonInstance": "ZoteroRandomRead",
@@ -32,6 +32,7 @@
     "update-deps": "npm update --save"
   },
   "dependencies": {
+    "pdf-lib": "^1.17.1",
     "zotero-plugin-toolkit": "^5.1.0-beta.13"
   },
   "devDependencies": {

@@ -1,4 +1,9 @@
 pref-reading-card-title = 随机阅读
+pref-zoom-tab = PDF 缩放
+pref-ocr-tab = PDF OCR
+pref-ocr-title = 文字识别设置
+pref-ocr-model = 识别模型
+pref-ocr-help = 待识别的页面会发送到所选服务。结果写回原 PDF，不保留备份。
 pref-whitelist-description = 只有位于所选 Zotero 文件夹中的条目才会进入随机池。选择父文件夹时会自动包含全部子文件夹。
 pref-add-collection = 添加文件夹
 pref-clear-history = 清除阅读数据
@@ -9,3 +14,6 @@ pref-default-pdf-zoom-page-fit = 适合页面
 pref-default-pdf-zoom-page-width = 适合宽度
 pref-default-pdf-zoom-custom = 自定义百分比
 pref-help = { $name } 构建版本 { $version } { $time }
+pref-ocr-provider = 识别服务
+pref-ocr-qianfan = 百度智能云 · 千帆
+pref-ocr-studio = 飞桨 AI Studio

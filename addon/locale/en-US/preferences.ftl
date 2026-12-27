@@ -1,4 +1,9 @@
 pref-reading-card-title = Random Read
+pref-zoom-tab = PDF Zoom
+pref-ocr-tab = PDF OCR
+pref-ocr-title = Text recognition settings
+pref-ocr-model = OCR model
+pref-ocr-help = Pages are sent to the selected service. Results overwrite the original PDF without a backup.
 pref-whitelist-description = Only items inside the selected Zotero folders are eligible. Parent folders automatically include all child folders.
 pref-add-collection = Add folder
 pref-clear-history = Clear reading data
@@ -9,3 +14,6 @@ pref-default-pdf-zoom-page-fit = Fit to Page
 pref-default-pdf-zoom-page-width = Fit to Width
 pref-default-pdf-zoom-custom = Custom percentage
 pref-help = { $name } Build { $version } { $time }
+pref-ocr-provider = Service
+pref-ocr-qianfan = Baidu AI Cloud · Qianfan
+pref-ocr-studio = PaddlePaddle AI Studio

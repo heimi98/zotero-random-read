@@ -142,7 +142,7 @@ function handleRandomReadError(error: unknown) {
 }
 
 function showProgressMessage(text: string) {
-  new ztoolkit.ProgressWindow(config.addonName, {
+  new ztoolkit.ProgressWindow(getString("prefs-title"), {
     closeOnClick: true,
     closeTime: 5000,
   })

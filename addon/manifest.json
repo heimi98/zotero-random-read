@@ -1,13 +1,14 @@
 {
   "manifest_version": 2,
-  "name": "__addonName__",
+  "name": "__MSG_extensionName__",
+  "default_locale": "en_US",
   "version": "__buildVersion__",
   "description": "__description__",
   "homepage_url": "__homepage__",
   "author": "__author__",
   "icons": {
-    "48": "content/icons/dice-48.png",
-    "96": "content/icons/dice-96.png"
+    "48": "content/icons/toolbox-48.png",
+    "96": "content/icons/toolbox-96.png"
   },
   "applications": {
     "zotero": {

@@ -10,6 +10,9 @@ declare namespace _ZoteroTypes {
       "allowedCollections": string;
       "defaultPdfZoomMode": string;
       "defaultPdfZoomPercent": number;
+      "ocrModel": string;
+      "ocrProvider": string;
+      "ocrStudioModel": string;
     };
   }
 }

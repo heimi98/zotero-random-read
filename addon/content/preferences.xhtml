@@ -6,9 +6,35 @@
   />
 </linkset>
 <groupbox id="zotero-prefpane-__addonRef__-preferences-root">
+  <html:nav class="random-read-pref-tabs" role="tablist">
+    <html:button
+      type="button"
+      role="tab"
+      aria-selected="true"
+      aria-controls="zotero-prefpane-__addonRef__-reading-card"
+      data-l10n-id="pref-reading-card-title"
+    />
+    <html:button
+      type="button"
+      role="tab"
+      aria-selected="false"
+      tabindex="-1"
+      aria-controls="zotero-prefpane-__addonRef__-pdf-zoom-card"
+      data-l10n-id="pref-zoom-tab"
+    />
+    <html:button
+      type="button"
+      role="tab"
+      aria-selected="false"
+      tabindex="-1"
+      aria-controls="zotero-prefpane-__addonRef__-ocr-card"
+      data-l10n-id="pref-ocr-tab"
+    />
+  </html:nav>
   <html:div class="random-read-pref-cards">
     <html:section
       id="zotero-prefpane-__addonRef__-reading-card"
+      role="tabpanel"
       class="random-read-pref-card"
     >
       <html:div class="random-read-pref-card-header">
@@ -25,13 +51,13 @@
       <hbox class="random-read-pref-toolbar">
         <html:button
           id="zotero-prefpane-__addonRef__-add-collection"
-          class="random-read-pref-action random-read-pref-action-secondary"
+          class="random-read-pref-action"
           type="button"
           data-l10n-id="pref-add-collection"
         ></html:button>
         <html:button
           id="zotero-prefpane-__addonRef__-clear-history"
-          class="random-read-pref-action random-read-pref-action-secondary"
+          class="random-read-pref-action"
           type="button"
           data-l10n-id="pref-clear-history"
         ></html:button>
@@ -44,6 +70,8 @@
 
     <html:section
       id="zotero-prefpane-__addonRef__-pdf-zoom-card"
+      role="tabpanel"
+      hidden="hidden"
       class="random-read-pref-card"
     >
       <html:div class="random-read-pref-card-header">
@@ -115,6 +143,58 @@
           >
         </html:label>
       </html:div>
+    </html:section>
+    <html:section
+      id="zotero-prefpane-__addonRef__-ocr-card"
+      role="tabpanel"
+      hidden="hidden"
+      class="random-read-pref-card"
+    >
+      <html:div class="random-read-pref-card-header">
+        <html:div
+          class="random-read-pref-card-title"
+          data-l10n-id="pref-ocr-title"
+        />
+        <html:p
+          class="random-read-pref-card-description"
+          data-l10n-id="pref-ocr-help"
+        />
+      </html:div>
+      <html:div class="random-read-pref-card-divider" />
+      <html:div class="random-read-ocr-fields">
+        <html:label
+          for="zotero-prefpane-__addonRef__-ocr-provider"
+          data-l10n-id="pref-ocr-provider"
+        />
+        <html:select id="zotero-prefpane-__addonRef__-ocr-provider">
+          <html:option value="qianfan" data-l10n-id="pref-ocr-qianfan" />
+          <html:option value="studio" data-l10n-id="pref-ocr-studio" />
+        </html:select>
+        <html:label
+          for="zotero-prefpane-__addonRef__-ocr-model"
+          data-l10n-id="pref-ocr-model"
+        />
+        <html:select id="zotero-prefpane-__addonRef__-ocr-model" />
+        <html:label
+          for="zotero-prefpane-__addonRef__-ocr-key"
+          id="zotero-prefpane-__addonRef__-ocr-key-label"
+          >API Key</html:label
+        >
+        <html:input
+          id="zotero-prefpane-__addonRef__-ocr-key"
+          type="text"
+          autocapitalize="off"
+          autocorrect="off"
+          aria-describedby="zotero-prefpane-__addonRef__-ocr-status"
+          autocomplete="off"
+          spellcheck="false"
+        />
+      </html:div>
+      <html:p
+        class="random-read-pref-note"
+        role="status"
+        id="zotero-prefpane-__addonRef__-ocr-status"
+      />
     </html:section>
   </html:div>
 </groupbox>

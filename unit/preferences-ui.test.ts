@@ -98,10 +98,10 @@ test("manifest and preference pane icons no longer point at template favicon ass
     "utf8",
   );
 
-  assert.ok(manifest.includes("dice-48.png"));
-  assert.ok(manifest.includes("dice-96.png"));
+  assert.ok(manifest.includes("toolbox-48.png"));
+  assert.ok(manifest.includes("toolbox-96.png"));
   assert.ok(!manifest.includes("favicon"));
-  assert.ok(preferencesModule.includes("dice-48.png"));
+  assert.ok(preferencesModule.includes("toolbox-48.png"));
 });
 
 test("preferences locale includes clear-history copy and no empty-state copy", () => {
@@ -149,30 +149,31 @@ test("selected collection labels omit internal library and key identifiers", () 
   );
 });
 
-test("preferences action buttons use larger pill styles inside cards", () => {
+test("toolbox action buttons share the same dimensions and alignment", () => {
   const css = readFileSync(
-    path.join(process.cwd(), "addon/content/preferences.css"),
+    path.join(process.cwd(), "addon/content/toolbox-theme.css"),
     "utf8",
   );
 
   assert.ok(css.includes("min-width: 112px;"));
-  assert.ok(css.includes("min-height: 42px;"));
+  assert.ok(css.includes("--rr-control-height: 42px;"));
+  assert.ok(css.includes("height: var(--rr-control-height);"));
   assert.ok(css.includes("font-size: 14px;"));
   assert.ok(css.includes("align-items: center;"));
   assert.ok(css.includes("justify-content: center;"));
 });
 
-test("preferences toolbar buttons all use the clear-history color style", () => {
+test("OCR uses a masked autosave field and the reading actions retain their buttons", () => {
   const content = readFileSync(
     path.join(process.cwd(), "addon/content/preferences.xhtml"),
     "utf8",
   );
 
-  const toolbarButtons = content.match(
-    /class="random-read-pref-action random-read-pref-action-secondary"/g,
-  );
-
+  const toolbarButtons = content.match(/class="random-read-pref-action"/g);
   assert.equal(toolbarButtons?.length, 2);
+  assert.match(content, /-ocr-key"\s+type="text"/);
+  assert.ok(content.includes('autocomplete="off"'));
+  assert.doesNotMatch(content, /-ocr-(save|clear)"/);
 });
 
 test("collection picker uses a native Zotero chrome dialog", () => {
@@ -200,27 +201,17 @@ test("preferences styles include custom percent suffix and zoom option layout", 
   assert.ok(css.includes(".random-read-pref-percent-suffix"));
 });
 
-test("preferences styles define a shared warm palette", () => {
+test("preferences styles define a shared blue palette", () => {
+  const theme = readFileSync("addon/content/toolbox-theme.css", "utf8");
+  for (const token of ["bg", "card", "accent", "text"]) {
+    assert.ok(theme.includes(`--rr-blue-${token}`));
+  }
   const css = readFileSync(
     path.join(process.cwd(), "addon/content/preferences.css"),
     "utf8",
   );
 
-  assert.ok(css.includes("--rr-warm-bg"));
-  assert.ok(css.includes("--rr-warm-card"));
-  assert.ok(css.includes("--rr-warm-accent"));
-  assert.ok(css.includes("--rr-warm-text"));
-});
-
-test("collection picker action buttons use centered inline-flex layout", () => {
-  const dialogStyles = readFileSync(
-    path.join(process.cwd(), "addon/content/collection-picker.css"),
-    "utf8",
-  );
-
-  assert.ok(dialogStyles.includes("display: inline-flex;"));
-  assert.ok(dialogStyles.includes("align-items: center;"));
-  assert.ok(dialogStyles.includes("justify-content: center;"));
+  assert.ok(css.includes('@import "./toolbox-theme.css";'));
 });
 
 test("collection picker fills the available dialog content area", () => {
@@ -241,40 +232,33 @@ test("collection picker tree keeps a bounded scrollable area", () => {
     "utf8",
   );
 
-  assert.ok(dialogStyles.includes("height: 430px;"));
-  assert.ok(dialogStyles.includes("max-height: calc(100vh - 190px);"));
-  assert.ok(dialogStyles.includes("overflow-y: auto;"));
-  assert.ok(dialogStyles.includes("overflow-x: hidden;"));
-  assert.ok(!dialogStyles.includes("max-height: none;"));
+  const tree = dialogStyles.match(/\.rr-picker-tree\s*\{([^}]*)\}/)?.[1];
+  assert.ok(tree);
+  assert.ok(tree.includes("height: 430px;"));
+  assert.ok(tree.includes("max-height: calc(100vh - 190px);"));
+  assert.ok(tree.includes("overflow-y: auto;"));
+  assert.ok(tree.includes("overflow-x: hidden;"));
+  assert.ok(!tree.includes("max-height: none;"));
 });
 
-test("collection picker action buttons match the preference secondary style", () => {
+test("collection picker action buttons share the preference button style", () => {
+  const css = readFileSync("addon/content/toolbox-theme.css", "utf8");
+  assert.match(
+    css,
+    /\.random-read-pref-action,\s*\.rr-picker-action-button\s*\{/,
+  );
+  assert.ok(css.includes("border-radius: var(--rr-control-radius);"));
+  assert.ok(css.includes("color: var(--rr-blue-text);"));
+  assert.ok(css.includes("var(--rr-blue-card-strong) 100%"));
+});
+
+test("collection picker dialog uses the same blue palette as preferences", () => {
   const dialogStyles = readFileSync(
     path.join(process.cwd(), "addon/content/collection-picker.css"),
     "utf8",
   );
 
-  assert.ok(dialogStyles.includes("gap: 16px;"));
-  assert.ok(dialogStyles.includes("min-width: 112px;"));
-  assert.ok(dialogStyles.includes("min-height: 42px;"));
-  assert.ok(dialogStyles.includes("border-radius: 15px;"));
-  assert.ok(dialogStyles.includes("border-color: var(--rr-warm-border);"));
-  assert.ok(dialogStyles.includes("color: var(--rr-warm-text);"));
-  assert.ok(dialogStyles.includes("var(--rr-warm-card-strong) 100%"));
-  assert.ok(!dialogStyles.includes("var(--rr-warm-accent) 0%"));
-  assert.ok(!dialogStyles.includes("color: #fffaf4;"));
-});
-
-test("collection picker dialog uses the same warm palette as preferences", () => {
-  const dialogStyles = readFileSync(
-    path.join(process.cwd(), "addon/content/collection-picker.css"),
-    "utf8",
-  );
-
-  assert.ok(dialogStyles.includes("--rr-warm-bg"));
-  assert.ok(dialogStyles.includes("--rr-warm-card"));
-  assert.ok(dialogStyles.includes("--rr-warm-accent"));
-  assert.ok(dialogStyles.includes("--rr-warm-text"));
+  assert.ok(dialogStyles.includes('@import "./toolbox-theme.css";'));
 });
 
 test("dice icon uses the configured orange with white pips", () => {
@@ -288,17 +272,12 @@ test("dice icon uses the configured orange with white pips", () => {
   assert.ok(!svg.includes("linearGradient"));
 });
 
-test("raster logo assets use the configured orange", () => {
-  for (const fileName of [
-    "dice-48.png",
-    "dice-96.png",
-    "favicon.png",
-    "favicon@0.5x.png",
-  ]) {
+test("plugin icons use the blue reading toolbox artwork", () => {
+  for (const fileName of ["toolbox-48.png", "toolbox-96.png"]) {
     const png = readPng(
       path.join(process.cwd(), "addon/content/icons", fileName),
     );
-    assert.ok(png.hasRgb(0xfc, 0x61, 0x01), fileName);
+    assert.ok(png.hasRgb(0x26, 0x5e, 0x9c), fileName);
   }
 });
 

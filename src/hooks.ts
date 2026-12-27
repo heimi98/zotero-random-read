@@ -12,6 +12,7 @@ import {
   uninstallPdfDefaultZoomBehavior,
 } from "./modules/pdf-default-zoom";
 import { registerPreferencePane } from "./modules/preferences";
+import { installOcr, uninstallOcr } from "./modules/ocr/reader";
 import { registerPrefsScripts } from "./modules/preferenceScript";
 import { initLocale } from "./utils/locale";
 
@@ -25,6 +26,7 @@ async function onStartup() {
   initLocale();
   await registerPreferencePane();
   installPdfDefaultZoomBehavior();
+  installOcr();
   await loadHistoryStore();
 
   await Promise.all(
@@ -48,6 +50,7 @@ async function onShutdown(): Promise<void> {
     Zotero.getMainWindows().map((win) => uninstallMainWindowUI(win)),
   );
   uninstallPdfDefaultZoomBehavior();
+  uninstallOcr();
   await shutdownHistoryStore();
   addon.data.alive = false;
   // @ts-expect-error - Plugin instance is not typed

@@ -6,6 +6,8 @@ import {
 import { openCollectionPickerDialog } from "./collection-picker-dialog";
 import { clearHistoryStore } from "./history-store";
 import { getString } from "../utils/locale";
+import { getOcrKey, saveOcrKey } from "./ocr/credentials";
+import { getOcrModel, getOcrModels, getOcrProvider } from "./ocr/models";
 import { attachButtonClickListener } from "./preference-events";
 import {
   normalizeDefaultPdfZoomMode,
@@ -19,6 +21,7 @@ import {
   setAllowedCollections,
   setDefaultPdfZoomMode,
   setDefaultPdfZoomPercent,
+  setPref,
 } from "../utils/prefs";
 
 export async function registerPrefsScripts(window: Window) {
@@ -68,6 +71,7 @@ async function renderPrefsUI(window: Window) {
 
 function bindPrefEvents(window: Window) {
   const doc = window.document;
+  bindToolboxTabs(doc);
 
   const addButton = doc.querySelector(
     `#zotero-prefpane-${config.addonRef}-add-collection`,
@@ -127,6 +131,178 @@ function bindPrefEvents(window: Window) {
   }
 }
 
+function bindToolboxTabs(doc: Document) {
+  const prefix = `zotero-prefpane-${config.addonRef}-`;
+  const root = doc.getElementById(prefix + "preferences-root");
+  if (!root) return;
+  const tabs = Array.from(
+    root.querySelectorAll('[role="tab"]'),
+  ) as HTMLButtonElement[];
+  const modelSelect = doc.getElementById(
+    prefix + "ocr-model",
+  ) as HTMLSelectElement;
+  const serviceSelect = doc.getElementById(
+    prefix + "ocr-provider",
+  ) as HTMLSelectElement;
+  const initializeKey = bindOcrKey(doc, prefix);
+  function refreshModels() {
+    const provider = getOcrProvider();
+    serviceSelect.value = provider;
+    modelSelect.replaceChildren();
+    for (const model of getOcrModels(provider)) {
+      const option = doc.createElementNS(
+        "http://www.w3.org/1999/xhtml",
+        "option",
+      ) as HTMLOptionElement;
+      option.value = model.id;
+      option.textContent = model.name + " " + getString(model.description);
+      modelSelect.append(option);
+    }
+    modelSelect.value = getOcrModel(provider).id;
+  }
+  refreshModels();
+  serviceSelect.addEventListener("change", () => {
+    setPref("ocrProvider", serviceSelect.value);
+    refreshModels();
+    void initializeKey();
+  });
+  modelSelect.addEventListener("change", () => {
+    setPref(
+      getOcrProvider() === "studio" ? "ocrStudioModel" : "ocrModel",
+      modelSelect.value,
+    );
+  });
+  const activate = (selected: HTMLButtonElement) => {
+    for (const tab of tabs) {
+      const active = tab === selected;
+      tab.setAttribute("aria-selected", String(active));
+      tab.tabIndex = active ? 0 : -1;
+      const panel = doc.getElementById(tab.getAttribute("aria-controls")!);
+      panel?.toggleAttribute("hidden", !active);
+    }
+    if (selected.getAttribute("aria-controls") === prefix + "ocr-card")
+      void initializeKey();
+  };
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => activate(tab));
+    tab.addEventListener("keydown", (event) => {
+      const keys: Record<string, number> = {
+        ArrowLeft: index - 1,
+        ArrowRight: index + 1,
+        Home: 0,
+        End: tabs.length - 1,
+      };
+      const next = keys[(event as KeyboardEvent).key];
+      if (next === undefined) return;
+      event.preventDefault();
+      const target = tabs[(next + tabs.length) % tabs.length];
+      activate(target);
+      target.focus();
+    });
+  });
+}
+
+function bindOcrKey(doc: Document, prefix: string) {
+  const input = doc.getElementById(prefix + "ocr-key") as HTMLInputElement;
+  const status = doc.getElementById(prefix + "ocr-status")!;
+  const mask = "••••••••••••";
+  let draft = "";
+  let provider = getOcrProvider();
+  let initialized = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let pending = Promise.resolve();
+  let revision = 0;
+
+  function showStored(stored: boolean, editing = false) {
+    if (!editing) {
+      input.value = stored ? mask : "";
+      draft = "";
+    }
+    status.textContent = getString(stored ? "ocr-key-stored" : "ocr-key-empty");
+  }
+
+  function commit() {
+    if (timer === undefined) return;
+    clearTimeout(timer);
+    timer = undefined;
+    const value = draft.trim();
+    const target = provider;
+    const current = revision;
+    pending = pending.then(async () => {
+      try {
+        await saveOcrKey(target, value);
+        if (revision === current)
+          showStored(Boolean(value), doc.activeElement === input);
+      } catch {
+        if (revision === current)
+          status.textContent = getString("ocr-key-error");
+      }
+    });
+  }
+
+  input.addEventListener("focus", () => {
+    if (!draft && input.value === mask) input.select();
+  });
+  input.addEventListener("beforeinput", () => {
+    if (!draft && input.value === mask) input.select();
+  });
+  input.addEventListener("input", () => {
+    // The native reveal control can only expose bullets. Restore the unchanged
+    // parts from the draft, including edits in the middle of a pasted key.
+    const cursor = input.selectionStart ?? input.value.length;
+    const before = input.value.slice(0, cursor);
+    const after = input.value.slice(cursor);
+    const prefixLength = before.match(/^•*/u)![0].length;
+    const suffixLength = after.match(/•*$/u)![0].length;
+    draft =
+      draft.slice(0, prefixLength) +
+      before.slice(prefixLength) +
+      after.slice(0, after.length - suffixLength) +
+      draft.slice(draft.length - suffixLength);
+    input.value = "•".repeat(draft.length);
+    input.setSelectionRange(cursor, cursor);
+    revision++;
+    clearTimeout(timer);
+    status.textContent = getString("ocr-key-saving");
+    timer = setTimeout(commit, 600);
+  });
+  input.addEventListener("blur", () => {
+    commit();
+    const current = revision;
+    void pending.then(() => {
+      if (
+        current === revision &&
+        status.textContent === getString("ocr-key-stored")
+      )
+        showStored(true);
+    });
+  });
+  doc.defaultView?.addEventListener("pagehide", commit);
+  return async () => {
+    const next = getOcrProvider();
+    if (initialized && provider === next) return;
+    commit();
+    provider = next;
+    initialized = true;
+    const current = ++revision;
+    draft = "";
+    input.value = "";
+    status.textContent = "";
+    doc.getElementById(prefix + "ocr-key-label")!.textContent = getString(
+      provider === "studio" ? "ocr-studio-label" : "ocr-qianfan-label",
+    );
+    try {
+      await pending;
+      const stored = await getOcrKey(next);
+      if (revision === current) showStored(Boolean(stored));
+    } catch {
+      if (revision !== current) return;
+      initialized = false;
+      status.textContent = getString("ocr-key-error");
+    }
+  };
+}
+
 async function handleAddCollection(window: Window) {
   try {
     const current = getAllowedCollections();
@@ -171,7 +347,7 @@ async function handleClearHistory(window: Window) {
   }
 
   await clearHistoryStore();
-  new ztoolkit.ProgressWindow(config.addonName, {
+  new ztoolkit.ProgressWindow(getString("prefs-title"), {
     closeOnClick: true,
     closeTime: 5000,
   })
@@ -205,6 +381,7 @@ function createCollectionRow(
     "button",
   ) as HTMLButtonElement;
   removeButton.type = "button";
+  removeButton.className = "random-read-pref-action";
   removeButton.textContent = getString("prefs-remove-button");
   removeButton.addEventListener("click", () => {
     const remaining = getAllowedCollections().filter((current) => {

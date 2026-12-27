@@ -1,0 +1,77 @@
+#random-read-picker-root,
+.random-read-pref-tabs,
+.random-read-pref-cards {
+  --rr-blue-bg: #eff5fc;
+  --rr-blue-card: #f5f9fe;
+  --rr-blue-card-strong: #e6effb;
+  --rr-blue-surface: #ffffff;
+  --rr-blue-border: #c2d4e9;
+  --rr-blue-border-soft: #d4e1f0;
+  --rr-blue-accent: #245a97;
+  --rr-blue-accent-strong: #173f70;
+  --rr-blue-accent-soft: #d9e9fc;
+  --rr-blue-text: #183657;
+  --rr-blue-muted: #45617f;
+  --rr-blue-shadow: rgba(27, 65, 111, 0.09);
+  --rr-control-radius: 12px;
+  --rr-control-height: 42px;
+}
+
+@media (prefers-color-scheme: dark) {
+  #random-read-picker-root,
+  .random-read-pref-tabs,
+  .random-read-pref-cards {
+    --rr-blue-bg: #172336;
+    --rr-blue-card: #1b2a3d;
+    --rr-blue-card-strong: #263e5b;
+    --rr-blue-surface: #1f3047;
+    --rr-blue-border: #456689;
+    --rr-blue-border-soft: #354d68;
+    --rr-blue-accent: #8bbffd;
+    --rr-blue-accent-strong: #659be1;
+    --rr-blue-accent-soft: #304f72;
+    --rr-blue-text: #e4efff;
+    --rr-blue-muted: #b5c9e1;
+    --rr-blue-shadow: rgba(0, 0, 0, 0.18);
+  }
+}
+
+.random-read-pref-action,
+.rr-picker-action-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 112px;
+  height: var(--rr-control-height);
+  max-height: none;
+  appearance: none;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 18px;
+  border: 1px solid var(--rr-blue-border);
+  border-radius: var(--rr-control-radius);
+  color: var(--rr-blue-text);
+  background: linear-gradient(
+    180deg,
+    var(--rr-blue-surface) 0%,
+    var(--rr-blue-card-strong) 100%
+  );
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+  cursor: pointer;
+}
+
+.random-read-pref-action:hover:not(:disabled),
+.rr-picker-action-button:hover:not(:disabled) {
+  background: var(--rr-blue-accent-soft);
+  border-color: var(--rr-blue-accent);
+}
+
+.random-read-pref-action:disabled {
+  cursor: default;
+  color: var(--rr-blue-muted);
+  background: var(--rr-blue-card);
+  border-color: var(--rr-blue-border-soft);
+}
