@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- 将 zotero-plugin-toolkit 升级到 6.0.0，修复插件启动时自动注册 `zotero://plugin` 和 `zotero://ztoolkit-debug` 两个调试链接的问题。
+
 ## 1.0.0
 
 - 插件更名为 **阅读工具箱（Zotero Reading Toolbox）**，采用蓝色书本图标。主窗口顶栏的骰子继续用于随机阅读。

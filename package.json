@@ -1,7 +1,7 @@
 {
   "name": "zotero-random-read",
   "type": "module",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Random reading, default PDF zoom and searchable PDF OCR in Zotero.",
   "config": {
     "addonName": "Zotero Reading Toolbox",
@@ -33,7 +33,7 @@
   },
   "dependencies": {
     "pdf-lib": "^1.17.1",
-    "zotero-plugin-toolkit": "^5.1.0-beta.13"
+    "zotero-plugin-toolkit": "^6.0.0"
   },
   "devDependencies": {
     "@types/chai": "^5.2.3",
